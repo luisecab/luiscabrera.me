@@ -2,7 +2,27 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": ".",
+  "cleanUrls": true,
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-FLKEeNj4kl0sj1sWbpApznwlHimJ8xzZFQJsrNL81g4=' 'sha256-ElShUWg/R0NC6WIMZp3N2FKE5siI90ZKCnHMHJYcUhk='; style-src 'self'; img-src 'self' https://ghchart.rshah.org; font-src 'self'; connect-src 'self' https://pgbgvysqsklqigvejbvg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
     {
       "source": "/(llms.txt|llms-full.txt|robots.txt)",
       "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]

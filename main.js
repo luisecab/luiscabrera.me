@@ -880,12 +880,29 @@
     const SUPABASE_URL = 'https://pgbgvysqsklqigvejbvg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYmd2eXNxc2tscWlndmVqYnZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAxOTQ2NDMsImV4cCI6MjA3NTc3MDY0M30.NBxtgtUCOPslI3V9ikqkDoqZNACTP7--qkOsTef3d4g';
 
-    let supabase = null;
-
-    function initSupabase() {
-        if (window.supabase) {
-            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    async function invokeSendCv(email) {
+        let response;
+        try {
+            response = await fetch(SUPABASE_URL + '/functions/v1/send-cv', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                    'apikey': SUPABASE_ANON_KEY,
+                },
+                body: JSON.stringify({ email: email.trim() }),
+            });
+        } catch (err) {
+            throw new Error('Failed to send a request to the Edge Function', { cause: err });
         }
+
+        if (!response.ok) {
+            const err = new Error('Edge Function returned a non-2xx status code');
+            err.context = response;
+            throw err;
+        }
+
+        return response;
     }
 
     // ==========================================================================
@@ -957,18 +974,21 @@
             errorEl.textContent = message;
             successEl.textContent = '';
             emailInput.classList.add('error');
+            emailInput.setAttribute('aria-invalid', 'true');
         }
 
         function showSuccess(message) {
             successEl.textContent = message;
             errorEl.textContent = '';
             emailInput.classList.remove('error');
+            emailInput.removeAttribute('aria-invalid');
         }
 
         function clearMessages() {
             errorEl.textContent = '';
             successEl.textContent = '';
             emailInput.classList.remove('error');
+            emailInput.removeAttribute('aria-invalid');
         }
 
         function setLoading(loading) {
@@ -1003,21 +1023,10 @@
                 return;
             }
 
-            if (!supabase) {
-                showError('Service temporarily unavailable. Please try again later.');
-                return;
-            }
-
             setLoading(true);
 
             try {
-                const { error } = await supabase.functions.invoke('send-cv', {
-                    body: { email: email.trim() }
-                });
-
-                if (error) {
-                    throw error;
-                }
+                await invokeSendCv(email);
 
                 lastSubmitTime = Date.now();
                 showSuccess('CV sent! Check your inbox.');
@@ -1026,7 +1035,7 @@
             } catch (err) {
                 console.error('CV request error:', err);
 
-                if (err.message?.includes('Too many')) {
+                if (err.context?.status === 429 || err.message?.includes('Too many')) {
                     showError('Too many requests. Please try again later.');
                 } else {
                     showError('Something went wrong. Please try again.');
@@ -1048,7 +1057,6 @@
         initEnigmas(starfield, galaxy);
         initSpotlight();
         printConsoleEasterEgg();
-        initSupabase();
         initCVForm();
     }
 
