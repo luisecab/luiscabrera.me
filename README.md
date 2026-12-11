@@ -23,6 +23,8 @@ python3 -m http.server
 
 Then open `http://localhost:8000` in your browser.
 
+> Note: `python3 -m http.server` does **not** apply the headers defined in `vercel.json` (CSP, security headers, cache headers, etc.). CSP is only enforced on Vercel deployments and previews.
+
 ## Deployment
 
 Deployed automatically by Vercel from the `master` branch (`outputDirectory: "."`, no build command).
@@ -40,3 +42,5 @@ python3 scripts/csp-hashes.py
 ## Fonts & License
 
 The Inter variable font files in `fonts/` are self-hosted and licensed under the SIL Open Font License 1.1 (see `fonts/OFL.txt`).
+
+`vercel.json` serves `/fonts/*` with `Cache-Control: public, max-age=31536000, immutable` (one year). If you ever replace or modify a font file, give it a **new file name** and update the references in `styles.css` (and `index.html` preload if applicable) so browsers fetch the new file instead of serving the cached one.

@@ -1035,7 +1035,7 @@
             } catch (err) {
                 console.error('CV request error:', err);
 
-                if (err.message?.includes('Too many')) {
+                if (err.context?.status === 429 || err.message?.includes('Too many')) {
                     showError('Too many requests. Please try again later.');
                 } else {
                     showError('Something went wrong. Please try again.');
